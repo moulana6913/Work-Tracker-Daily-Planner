@@ -1288,17 +1288,20 @@ document.querySelectorAll(".tracker").forEach(panel=>{
 
   /* PDF SAVE */
 
-  panel.querySelector(".pdf-btn").addEventListener("click",()=>{
+panel.querySelector(".pdf-btn").addEventListener("click",()=>{
 
-    document.querySelectorAll(".tracker").forEach(p=>{
-      p.classList.remove("print-target");
-    });
-
-    panel.classList.add("print-target");
-    document.body.classList.add("print-mode");
-
-    window.print();
+  document.querySelectorAll(".tracker").forEach(p=>{
+    p.classList.remove("print-target");
   });
+
+  panel.classList.add("print-target");
+  document.body.classList.add("print-mode");
+
+  setTimeout(()=>{
+    window.print();
+  },300);
+
+});
 
   /* FULL SCREEN */
 
