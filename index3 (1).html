@@ -1,0 +1,884 @@
+
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WORK TRACKER</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body{
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+  color:white;
+  background:linear-gradient(135deg,#063b2b,#08734f,#075b91,#063b2b);
+  background-size:300% 300%;
+  animation:bgMove 10s ease infinite;
+}
+
+@keyframes bgMove{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+/* SPLASH SCREEN */
+#splash{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  background:linear-gradient(135deg,#063b2b,#08734f,#075b91,#063b2b);
+  background-size:300% 300%;
+  animation:bgMove 6s ease infinite;
+  transition:opacity 0.8s ease;
+}
+
+.mosque{
+  font-size:90px;
+  filter:drop-shadow(0 0 15px #d9b45b);
+  animation:float 2s ease-in-out infinite;
+}
+
+@keyframes float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-12px)}
+}
+
+.splash-title{
+  margin-top:20px;
+  font-size:30px;
+  font-weight:bold;
+  letter-spacing:2px;
+  color:#fff;
+  text-shadow:0 0 15px #d9b45b;
+}
+
+.splash-sub{
+  margin-top:12px;
+  color:#ffe5a3;
+  font-size:14px;
+  letter-spacing:2px;
+}
+
+.loader{
+  width:150px;
+  height:5px;
+  background:#ffffff40;
+  border-radius:20px;
+  margin-top:35px;
+  overflow:hidden;
+}
+
+.loader span{
+  display:block;
+  height:100%;
+  width:0;
+  background:#d9b45b;
+  animation:load 3s linear forwards;
+}
+
+@keyframes load{
+  to{width:100%}
+}
+
+/* MAIN PAGE */
+#main{
+  display:none;
+  padding:18px;
+  max-width:600px;
+  margin:auto;
+}
+
+header{
+  text-align:center;
+  padding:25px 10px;
+  border-radius:20px;
+  background:linear-gradient(135deg,#063b2b,#08734f,#075b91);
+  border:1px solid #d9b45b;
+  box-shadow:0 5px 20px #0005;
+}
+
+header h1{
+  color:#ffe5a3;
+  font-size:27px;
+}
+
+header p{
+  margin-top:8px;
+  font-size:13px;
+}
+
+.menu{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin:20px 0;
+}
+
+.menu button{
+  border:1px solid #d9b45b;
+  border-radius:14px;
+  padding:15px 5px;
+  background:linear-gradient(135deg,#08734f,#075b91);
+  color:white;
+  font-weight:bold;
+  font-size:14px;
+}
+
+.menu button.active{
+  background:linear-gradient(135deg,#d9b45b,#b78b32);
+  color:#063b2b;
+}
+
+.panel{
+  display:none;
+  padding:18px;
+  background:#ffffff12;
+  border:1px solid #ffffff35;
+  border-radius:18px;
+  box-shadow:0 5px 20px #0003;
+}
+
+.panel.active{
+  display:block;
+}
+
+.panel h2{
+  color:#ffe5a3;
+  margin-bottom:15px;
+  font-size:20px;
+}
+
+.task{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:13px 10px;
+  margin-bottom:9px;
+  border-radius:12px;
+  background:#ffffff18;
+  border:1px solid #ffffff25;
+}
+
+.task.link-task{cursor:pointer;border:1px solid #d9b45b;background:linear-gradient(135deg,#08734f,#075b68);width:100%;}
+.task.link-task:active{transform:scale(.99);background:linear-gradient(135deg,#0a8960,#08734f);}
+.task.link-task span{flex:1;}
+.task button{
+  min-width:45px;
+  padding:8px;
+  border:0;
+  border-radius:9px;
+  background:#d9b45b;
+  color:#063b2b;
+  font-size:18px;
+  font-weight:bold;
+}
+
+.progress{
+  margin-top:18px;
+  padding:14px;
+  background:#ffffff15;
+  border-radius:12px;
+  text-align:center;
+  color:#ffe5a3;
+}
+
+footer{
+  text-align:center;
+  padding:25px 5px;
+  font-size:12px;
+  color:#ffffffa0;
+}
+
+.daily-date{
+  margin: -4px 0 14px;
+  text-align:center;
+  color:#ffe5a3;
+  font-size:14px;
+  font-weight:600;
+}
+.complete-wrap{margin-top:14px;text-align:center}
+.complete-btn{
+  width:100%;padding:14px;border:0;border-radius:12px;
+  background:linear-gradient(135deg,#d9b45b,#f0ca70);
+  color:#063b2b;font-size:17px;font-weight:bold;
+  box-shadow:0 4px 12px #0003;
+}
+.report-overlay{
+  display:none;position:fixed;inset:0;z-index:10000;
+  background:#000b;padding:18px;overflow-y:auto;
+}
+.report-box{
+  max-width:900px;margin:20px auto;background:#075b68;
+  border:1px solid #d9b45b;border-radius:16px;padding:16px;
+  box-shadow:0 8px 30px #0008;
+}
+.report-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;flex-wrap:wrap;margin-bottom:14px;
+}
+.report-head h2{color:#ffe5a3;font-size:20px}
+.report-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.report-controls button,.close-report{
+  border:1px solid #d9b45b;border-radius:8px;padding:6px 10px;
+  background:#d9b45b;color:#063b2b;font-weight:bold;
+}
+.report-month{color:#ffe5a3;font-weight:bold;min-width:130px;text-align:center}
+.report-table-wrap{overflow-x:auto;border-radius:10px}
+.report-table{width:100%;border-collapse:collapse;min-width:650px;background:#ffffff12}
+.report-table th,.report-table td{
+  border:1px solid #ffffff35;padding:9px 7px;text-align:center;
+  font-size:13px;white-space:nowrap;
+}
+.report-table th{background:#063b2b;color:#ffe5a3}
+.report-table td:first-child{text-align:left;font-weight:bold}
+.report-summary{margin-top:12px;padding:12px;background:#ffffff18;
+  border-radius:10px;color:#ffe5a3;text-align:center}
+.report-note{font-size:12px;color:#ffffffb5;margin-top:10px}
+
+
+.report-head-actions{display:flex;gap:7px;align-items:center}
+.pdf-report{
+  border:1px solid #d9b45b;border-radius:8px;padding:8px 12px;
+  background:#063b2b;color:#ffe5a3;font-weight:bold;
+}
+@page{size:A4 landscape;margin:7mm}
+@media print{
+  html,body{
+    width:100%!important;height:auto!important;margin:0!important;padding:0!important;
+    background:#fff!important;color:#000!important;overflow:visible!important;
+    animation:none!important;
+  }
+  body *{visibility:hidden!important}
+  #reportOverlay,#reportOverlay *{visibility:visible!important}
+  #reportOverlay{
+    display:block!important;position:absolute!important;inset:0!important;
+    width:100%!important;height:auto!important;overflow:visible!important;
+    padding:0!important;margin:0!important;background:#fff!important;
+  }
+  .report-box{
+    width:100%!important;max-width:none!important;margin:0!important;padding:0!important;
+    border:0!important;border-radius:0!important;box-shadow:none!important;
+    background:#fff!important;color:#000!important;
+  }
+  .report-head{margin:0 0 5mm!important}
+  .report-head h2{color:#000!important;font-size:14pt!important}
+ 
+  .report-head-actions,.report-controls button,.close-report,.pdf-report{display:none!important}
+  .report-month{color:#000!important;font-size:10pt!important;text-align:left!important}
+  .report-controls{margin-bottom:3mm!important}
+  .report-table-wrap{overflow:visible!important;width:100%!important}
+  .report-table{
+    width:100%!important;min-width:0!important;table-layout:fixed!important;
+    border-collapse:collapse!important;background:#fff!important;
+  }
+  .report-table th,.report-table td{
+    border:0.5pt solid #555!important;color:#000!important;
+    padding:2.2pt 1.5pt!important;font-size:7pt!important;
+    line-height:1.1!important;white-space:normal!important;
+    overflow-wrap:anywhere!important;
+  }
+  .report-table th{background:#e8eee9!important;font-weight:bold!important}
+  .report-table td:first-child{font-weight:bold!important}
+  .report-summary{
+    margin-top:3mm!important;padding:2mm!important;background:#eee!important;
+    color:#000!important;font-size:8pt!important;
+  }
+  .report-note{color:#333!important;font-size:6.5pt!important;margin-top:2mm!important}
+  #monthlyReportTable,#monthlyReportTable thead,#monthlyReportTable tbody,
+  #monthlyReportTable tr{break-inside:avoid!important;page-break-inside:avoid!important}
+}
+.date-box {
+  width: %;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 08px;
+  margin: 12px 0 18px;
+  background: #ffffff;
+  border: 2px solid #d9b45b;
+  border-radius: 12px;
+}
+
+.calendar-icon {
+  font-size: 20px;
+}
+.calendar-icon p{color:#555555!important;font-size:14pt!important}
+
+.date-box input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #063b2b;
+  font-size: 17px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SPLASH SCREEN -->
+<div id="splash">
+  <div class="mosque">🕌</div>
+  <div class="splash-title">WORK TRACKER</div>
+  <div class="splash-sub">DAILY • WEEKLY • MONTHLY</div>
+  <div class="loader"><span></span></div>
+</div>
+
+<!-- MAIN PAGE -->
+<div id="main">
+
+<header>
+  <h1>🕌 WORK TRACKER</h1>
+  <p>Daily • Weekly • Monthly Activities</p>
+</header>
+
+<div class="menu">
+  <button type="button" class="active" onclick="showPanel('daily',this)">Daily</button>
+  <button type="button" onclick="showPanel('weekly',this)">Weekly</button>
+  <button type="button" onclick="showPanel('monthly',this)">Monthly</button>
+</div>
+
+<div class="panel active" id="daily">
+  <h2>📅 Daily Activities</h2>
+  <div class="daily-date" id="dailyDate"></div>
+  <div id="dailyTasks"></div>
+  <div class="progress" id="dailyProgress">Progress: 0%</div>
+  <div class="complete-wrap">
+    <button class="complete-btn" onclick="openMonthlyReport()">✓ Complete / Full Month Report</button>
+  </div>
+</div>
+
+<div class="panel" id="weekly">
+  <h2>📆 Weekly Activities</h2>
+  <div class="daily-date" id="weeklyDate"></div>
+  <div id="weeklyTasks"></div>
+  <div class="progress" id="weeklyProgress">Progress: 0%</div>
+  <div class="complete-wrap">
+    <button class="complete-btn" onclick="openReport('weekly')">✓ Complete / Full Weekly Report</button>
+  </div>
+</div>
+
+<div class="panel" id="monthly">
+  <h2>🗓️ Monthly Activities</h2>
+  <div class="daily-date" id="monthlyDate"></div>
+  <div id="monthlyTasks"></div>
+  <div class="progress" id="monthlyProgress">Progress: 0%</div>
+  <div class="complete-wrap">
+    <button class="complete-btn" onclick="openReport('monthly')">✓ Complete / Full Monthly Report</button>
+  </div>
+</div>
+
+<div class="report-overlay" id="reportOverlay">
+  <div class="report-box">
+    <div class="report-head">
+      <h2 id="reportTitle">📅 Daily Monthly Report</h2>
+      <div class="report-head-actions">
+        <button class="pdf-report" onclick="printReport()">📄 Save PDF</button>
+        <button class="pdf-report" onclick="openOldDataEdit()">✏️ Old Data Edit</button>
+        <button class="close-report" onclick="closeMonthlyReport()">✕ Close</button>
+      </div>
+    </div>
+    <div class="report-controls">
+      <button onclick="changeReportMonth(-1)">❮</button>
+      <span class="report-month" id="reportMonth"></span>
+      <button onclick="changeReportMonth(1)">❯</button>
+    </div>
+    <div class="report-table-wrap">
+      <table class="report-table" id="monthlyReportTable"></table>
+    </div>
+    <div class="report-summary" id="monthlyReportSummary"></div>
+    <div class="report-note">○ = Not marked &nbsp; ✓ = Completed &nbsp; ✗ = Not completed. பதிவுகள் இந்த போனில் தானாகச் சேமிக்கப்படும்.</div>
+  </div>
+</div>
+<div class="report-overlay" id="oldEditOverlay" style="z-index:10001;">
+  <div class="report-box">
+    <h2>✏️ Old Data Edit&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+    <button class="close-report" onclick="closeOldDataEdit()">✕ </button></h2>
+<br>
+   <label for="oldEditDate">📅 தேதியைத் தேர்ந்தெடுக்கவும்</label>
+
+<div class="date-box">
+  <span class="calendar-icon"><p>📅 select date</p></span>
+  
+  <input
+    type="date"
+    id="oldEditDate"
+    onchange="loadOldData()"
+  >
+</div>
+
+    <div id="oldEditTasks"></div>
+
+    <button class="close-report" onclick="closeOldDataEdit()">✕ Cancel</button>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+    &nbsp;
+    <button class="pdf-report" onclick="saveOldData()">💾 Save Changes</button>
+  </div>
+</div>
+<footer>
+  WORK TRACKER © 2026
+</footer>
+
+</div>
+
+<script>
+/* SPLASH SCREEN */
+setTimeout(()=>{
+  document.getElementById("splash").style.opacity="0";
+
+  setTimeout(()=>{
+    document.getElementById("splash").style.display="none";
+    document.getElementById("main").style.display="block";
+  },800);
+
+},3000);
+
+/* TASKS */
+const taskData={
+  // Daily: 5 Farz + 21 Sunnah/Dhikr + 12 Routine = 38 tasks
+  daily:[
+   "ஃபஜ்ர் | சுன்னத்-2",
+ "ஃபஜ்ர் (فجر)",
+ "திக்ர் | ஃபாத்திமா-100",
+ "யாஸின் | துஆ",
+ "water",
+ "Brush",
+ "Bath",
+ "Bathroom",
+ "Tea",
+ "Breakfast",
+ "water",
+ "study",
+ "லுஹர் | முன்சுன்னத்-4",
+ "லுஹர் (ظهر)",
+ "லுஹர் | பின்சுன்னத்-2",
+ "லுஹர் | சுக்ர்-2",
+ "திக்ர் | ஸலவாத்-100",
+ "water",
+ "Oil",
+ "Lunch",
+ "water",
+ "அஸ்ர் (عصر)",
+ "அஸ்ர் | முன்சுன்னத்-4",
+ "திக்ர் | ஃபாத்திமா-100",
+ "water",
+ "Tea",
+ "water",
+ "மஃரிப் (مغرب)",
+ "மஃரிப் | பின்சுன்னத்-2",
+ "மஃரிப் | தவ்பா-2",
+ "திக்ர் | கலிமா-100",
+ "வாகியா | துஆ",
+ "water",
+ "study",
+ "water",
+ "இஷா | முன்சுன்னத்-4",
+ "இஷா (عشاء)",
+ "இஷா | பின்சுன்னத்-2",
+ "இஷா | கைர்-2",
+ "வித்ர் | வாஜிப்-3",
+ "திக்ர் | இஸ்திக்பார்-100",
+ "water",
+ "Dinner",
+ "Brush",
+ "தபாரக் | துஆ",
+ "آج | کی حد",
+ "کل | کی حد",
+ "water"
+ ],
+ weekly: [
+     "سورة الرحمان",
+     "سورة المزمل",
+     "سورة السجدة",
+     "سورة الكهف",
+     "Nile Cut",
+     "Sav",
+     "Hair Cut",
+     "salavath-80",
+     "bayan upload",
+     "wash"
+   ],
+   monthly: ["Account", "Hair Cut", "Monthly Goal 3", "Monthly Review"]
+};
+
+function localDateString(date=new Date()){
+  const y=date.getFullYear();
+  const m=String(date.getMonth()+1).padStart(2,"0");
+  const d=String(date.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+function monthKey(date=new Date()){
+  return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0");
+}
+function weekStart(date=new Date()){
+  const d=new Date(date.getFullYear(),date.getMonth(),date.getDate());
+  const day=(d.getDay()+6)%7;
+  d.setDate(d.getDate()-day);
+  return localDateString(d);
+}
+function taskKey(type,index,date=new Date()){
+  if(type==="daily") return "wt_daily_"+localDateString(date)+"_"+index;
+  if(type==="weekly") return "wt_weekly_"+weekStart(date)+"_"+index;
+  return "wt_monthly_"+monthKey(date)+"_"+index;
+}
+function showDateLabels(){
+  const today=new Date();
+  document.getElementById("dailyDate").textContent=
+    "Today: "+today.toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric"});
+  const start=new Date(weekStart(today)+"T00:00:00");
+  const finish=new Date(start); finish.setDate(finish.getDate()+6);
+  document.getElementById("weeklyDate").textContent=
+    "This Week: "+start.toLocaleDateString("en-IN",{day:"2-digit",month:"short"})+
+    " – "+finish.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+  document.getElementById("monthlyDate").textContent=
+    "This Month: "+today.toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+}
+
+function loadTasks(type){
+  const container=document.getElementById(type+"Tasks");
+  container.innerHTML="";
+  taskData[type].forEach((name,index)=>{
+    const key=taskKey(type,index);
+    let value=localStorage.getItem(key)||"○";
+    const div=document.createElement("div");
+    div.className="task";
+    // Daily, Weekly, Monthly task title links
+    const taskLinks={
+      // DAILY
+       "திக்ர் | ஃபாத்திமா-100":"33.html",
+  "யாஸின் | துஆ":"yasin-dua.pdf",
+  "திக்ர் | ஸலவாத்-100":"100.html",
+  "திக்ர் | கலிமா-100":"100.html",
+  "திக்ர் | இஸ்திக்பார்-100":"100.html",
+  "வாகியா | துஆ":"waqiya-dua.pdf",
+  "தபாரக் | துஆ":"tabarak.pdf",
+ "ஃபஜ்ர் | சுன்னத்-2":"unlimited.html",
+ "ஃபஜ்ர் (فجر)":"unlimited.html",
+ "water":"unlimited.html",
+ "Brush":"unlimited.html",
+ "Bath":"unlimited.html",
+ "Bathroom":"unlimited.html",
+ "Tea":"unlimited.html",
+ "Breakfast":"unlimited.html",
+ "water":"unlimited.html",
+ "study":"unlimited.html",
+ "லுஹர் | முன்சுன்னத்-4":"unlimited.html",
+ "லுஹர் (ظهر)":"unlimited.html",
+ "லுஹர் | பின்சுன்னத்-2":"unlimited.html",
+ "லுஹர் | சுக்ர்-2":"unlimited.html",
+ "water":"unlimited.html",
+ "Oil":"unlimited.html",
+ "Lunch":"unlimited.html",
+ "water":"unlimited.html",
+ "அஸ்ர் (عصر)":"unlimited.html",
+ "அஸ்ர் | முன்சுன்னத்-4":"unlimited.html",
+ "water":"unlimited.html",
+ "Tea":"unlimited.html",
+ "water":"unlimited.html",
+ "மஃரிப் (مغرب)":"unlimited.html",
+ "மஃரிப் | பின்சுன்னத்-2":"unlimited.html",
+ "மஃரிப் | தவ்பா-2":"unlimited.html",
+ "water":"unlimited.html",
+ "study":"unlimited.html",
+ "water":"unlimited.html",
+ "இஷா | முன்சுன்னத்-4":"unlimited.html",
+ "இஷா (عشاء)":"unlimited.html",
+ "இஷா | பின்சுன்னத்-2":"unlimited.html",
+ "இஷா | கைர்-2":"unlimited.html",
+ "வித்ர் | வாஜிப்-3":"unlimited.html",
+ "water":"unlimited.html",
+ "Dinner":"unlimited.html",
+ "Brush":"unlimited.html",
+ "آج | کی حد":"unlimited.html",
+ "کل | کی حد":"unlimited.html",
+ "water":"unlimited.html",
+      // WEEKLY
+        "سورة الرحمان":"surah-rahman.pdf",
+  "سورة المزمل":"surah-muzamil.pdf",
+  "سورة السجدة":"surah-sajdah.pdf",
+  "سورة الكهف":"surah-kahf.pdf",
+  "salavath-80":"80.html",
+      "Nile Cut": "unlimited.html",
+ "Sav": "unlimited.html",
+ "Hair Cut": "unlimited.html",
+ "bayan upload": "unlimited.html",
+ "wash": "unlimited.html",
+      // MONTHLY
+      "Account": "unlimited.html",
+ "Hair Cut": "unlimited.html",
+ "Monthly Goal 3": "unlimited.html",
+ "Monthly Review": "unlimited.html"
+    };
+    const link=taskLinks[name] || null;
+    const label=document.createElement("span");
+    label.textContent=name;
+    if(link){
+      div.classList.add("link-task");
+      div.setAttribute("role","link");
+      div.setAttribute("tabindex","0");
+      div.setAttribute("aria-label",name+" - open file");
+      div.onclick=()=>{ window.location.href=link; };
+      div.onkeydown=(event)=>{
+        if(event.key==="Enter"||event.key===" "){event.preventDefault();window.location.href=link;}
+      };
+    }
+    const btn=document.createElement("button");
+    btn.textContent=value;
+    btn.setAttribute("aria-label",name+" status");
+    btn.onclick=(event)=>{
+      event.stopPropagation();
+      value=value==="○"?"✓":value==="✓"?"✗":value==="✗"?"👍":"○";
+      localStorage.setItem(key,value);
+      btn.textContent=value;
+      updateProgress(type);
+    };
+    div.appendChild(label);
+    div.appendChild(btn);
+    container.appendChild(div);
+  });
+  updateProgress(type);
+}
+
+function updateProgress(type) {
+  let completed = 0;
+  let notCompleted = 0;
+  let liked = 0;
+  
+  taskData[type].forEach((name, index) => {
+    const value = localStorage.getItem(taskKey(type, index)) || "○";
+    
+    if (value === "✓") completed++;
+    else if (value === "✗") notCompleted++;
+    else if (value === "👍") liked++;
+  });
+  
+  const total = taskData[type].length;
+  const percent = Math.round((completed + liked) / total * 100);
+  
+  document.getElementById(type + "Progress").textContent =
+    "✓ Completed: " + completed +
+    " | ✗ Not Completed: " + notCompleted +
+    " | 👍 Done: " + liked +
+    " | Total: " + total +
+    " (" + percent + "%)";
+}
+let oldEditValues = {};
+
+function openOldDataEdit(){
+  document.getElementById("oldEditOverlay").style.display="block";
+  document.getElementById("oldEditDate").value="";
+  document.getElementById("oldEditTasks").innerHTML="";
+  oldEditValues={};
+}
+
+function loadOldData(){
+  const dateValue=document.getElementById("oldEditDate").value;
+
+  if(!dateValue) return;
+
+  const date=new Date(dateValue+"T00:00:00");
+  const container=document.getElementById("oldEditTasks");
+
+  container.innerHTML="";
+  oldEditValues={};
+
+  taskData.daily.forEach((name,index)=>{
+    const key=taskKey("daily",index,date);
+    const value=localStorage.getItem(key)||"○";
+
+    oldEditValues[index]=value;
+
+    const row=document.createElement("div");
+    row.className="task";
+
+    const label=document.createElement("span");
+    label.textContent=name;
+
+    const btn=document.createElement("button");
+    btn.textContent=value;
+
+    btn.onclick=()=>{
+      let v=oldEditValues[index];
+      v=v==="○"?"✓":v==="✓"?"✗":v==="✗"?"👍":"○";
+      oldEditValues[index]=v;
+      btn.textContent=v;
+    };
+
+    row.appendChild(label);
+    row.appendChild(btn);
+    container.appendChild(row);
+  });
+}
+
+function saveOldData(){
+  const dateValue=document.getElementById("oldEditDate").value;
+
+  if(!dateValue){
+    alert("முதலில் தேதியைத் தேர்ந்தெடுக்கவும்");
+    return;
+  }
+
+  const date=new Date(dateValue+"T00:00:00");
+
+  Object.keys(oldEditValues).forEach(index=>{
+    const key=taskKey("daily",Number(index),date);
+    localStorage.setItem(key,oldEditValues[index]);
+  });
+
+  alert("பழைய நாள் Data வெற்றிகரமாக மாற்றப்பட்டது!");
+
+  closeOldDataEdit();
+}
+
+function closeOldDataEdit(){
+  document.getElementById("oldEditOverlay").style.display="none";
+}
+function openReport(type){
+  reportType=type;
+  reportYear=new Date().getFullYear();
+  reportMonthIndex=new Date().getMonth();
+  renderReport();
+  document.getElementById("reportOverlay").style.display="block";
+  document.body.style.overflow="hidden";
+}
+function openMonthlyReport(){openReport("daily");}
+function closeMonthlyReport(){
+  document.getElementById("reportOverlay").style.display="none";
+  document.body.style.overflow="";
+}
+function changeReportMonth(change){
+  if(reportType==="monthly"){
+    reportYear+=change;
+  }else{
+    reportMonthIndex+=change;
+    if(reportMonthIndex<0){reportMonthIndex=11;reportYear--;}
+    if(reportMonthIndex>11){reportMonthIndex=0;reportYear++;}
+  }
+  renderReport();
+}
+function printReport(){
+  // The print stylesheet formats the selected Daily, Weekly, or Monthly report
+  // to fit on a single A4 landscape page.
+  window.print();
+}
+function renderReport(){
+  const title={
+    daily:"📅 Daily Full Month Report",
+    weekly:"📆 Weekly Full Month Report",
+    monthly:"🗓️ Monthly Full Year Report"
+  };
+  document.getElementById("reportTitle").textContent=title[reportType];
+  const table=document.getElementById("monthlyReportTable");
+  let rows="",totalDone=0,totalTasks=0,totalMarked=0;
+
+  if(reportType==="daily"){
+    const monthName=new Date(reportYear,reportMonthIndex,1)
+      .toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+    document.getElementById("reportMonth").textContent=monthName;
+    const days=new Date(reportYear,reportMonthIndex+1,0).getDate();
+    let head="<thead><tr><th>Date</th>";
+    taskData.daily.forEach(t=>head+="<th>"+t+"</th>");
+    head+="<th>Done</th></tr></thead>";
+    for(let day=1;day<=days;day++){
+      const dt=new Date(reportYear,reportMonthIndex,day);
+      const vals=taskData.daily.map((t,i)=>localStorage.getItem(taskKey("daily",i,dt))||"○");
+      const done=vals.filter(v=>v==="✓" || v==="👍").length;
+      totalDone+=done; totalTasks+=vals.length;
+      totalMarked+=vals.filter(v=>v!=="○").length;
+      rows+="<tr><td>"+dt.toLocaleDateString("en-IN",{day:"2-digit",weekday:"short"})+"</td>";
+      vals.forEach(v=>rows+="<td>"+v+"</td>");
+      rows+="<td>"+done+"/"+vals.length+"</td></tr>";
+    }
+    table.innerHTML=head+"<tbody>"+rows+"</tbody>";
+    document.getElementById("monthlyReportSummary").textContent=
+      "மாத மொத்தம்: "+totalDone+" / "+totalTasks+" completed • Marked: "+totalMarked;
+  }
+
+  if(reportType==="weekly"){
+    const monthName=new Date(reportYear,reportMonthIndex,1)
+      .toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+    document.getElementById("reportMonth").textContent=monthName;
+    let head="<thead><tr><th>Week</th>";
+    taskData.weekly.forEach(t=>head+="<th>"+t.replace(" Work","")+"</th>");
+    head+="<th>Done</th></tr></thead>";
+    const days=new Date(reportYear,reportMonthIndex+1,0).getDate();
+    const seen=new Set();
+    for(let day=1;day<=days;day++){
+      const dt=new Date(reportYear,reportMonthIndex,day);
+      const wk=weekStart(dt);
+      if(seen.has(wk)) continue;
+      seen.add(wk);
+      const vals=taskData.weekly.map((t,i)=>localStorage.getItem("wt_weekly_"+wk+"_"+i)||"○");
+      const done=vals.filter(v=>v==="✓").length;
+      totalDone+=done; totalTasks+=vals.length;
+      totalMarked+=vals.filter(v=>v!=="○").length;
+      const s=new Date(wk+"T00:00:00"),e=new Date(s);e.setDate(e.getDate()+6);
+      rows+="<tr><td>"+s.toLocaleDateString("en-IN",{day:"2-digit",month:"short"})+
+        " – "+e.toLocaleDateString("en-IN",{day:"2-digit",month:"short"})+"</td>";
+      vals.forEach(v=>rows+="<td>"+v+"</td>");
+      rows+="<td>"+done+"/"+vals.length+"</td></tr>";
+    }
+    table.innerHTML=head+"<tbody>"+rows+"</tbody>";
+    document.getElementById("monthlyReportSummary").textContent=
+      "வார மொத்தம்: "+totalDone+" / "+totalTasks+" completed • Marked: "+totalMarked;
+  }
+
+  if(reportType==="monthly"){
+    document.getElementById("reportMonth").textContent=reportYear+" – Full Year";
+    let head="<thead><tr><th>Month</th>";
+    taskData.monthly.forEach(t=>head+="<th>"+t+"</th>");
+    head+="<th>Done</th></tr></thead>";
+    for(let m=0;m<12;m++){
+      const dt=new Date(reportYear,m,1);
+      const vals=taskData.monthly.map((t,i)=>localStorage.getItem("wt_monthly_"+monthKey(dt)+"_"+i)||"○");
+      const done=vals.filter(v=>v==="✓").length;
+      totalDone+=done;totalTasks+=vals.length;
+      totalMarked+=vals.filter(v=>v!=="○").length;
+      rows+="<tr><td>"+dt.toLocaleDateString("en-IN",{month:"long"})+"</td>";
+      vals.forEach(v=>rows+="<td>"+v+"</td>");
+      rows+="<td>"+done+"/"+vals.length+"</td></tr>";
+    }
+    table.innerHTML=head+"<tbody>"+rows+"</tbody>";
+    document.getElementById("monthlyReportSummary").textContent=
+      "வருட மொத்தம்: "+totalDone+" / "+totalTasks+" completed • Marked: "+totalMarked;
+  }
+}
+
+function showPanel(type,button){
+  const target=document.getElementById(type);
+  if(!target) return;
+  document.querySelectorAll(".panel").forEach(panel=>panel.classList.remove("active"));
+  document.querySelectorAll(".menu button").forEach(btn=>btn.classList.remove("active"));
+  target.classList.add("active");
+  if(button) button.classList.add("active");
+  else {
+    const menuButton=document.querySelector('.menu button[onclick*="'+type+'"]');
+    if(menuButton) menuButton.classList.add("active");
+  }
+}
+
+showDateLabels();
+loadTasks("daily");
+loadTasks("weekly");
+loadTasks("monthly");
+</script>
+
+</body>
+</html>
