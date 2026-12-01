@@ -488,6 +488,7 @@ const taskData={
  "வாகியா | துஆ",
  "water",
  "study",
+ "Read",
  "water",
  "இஷா | முன்சுன்னத்-4",
  "இஷா (عشاء)",
@@ -626,6 +627,10 @@ function loadTasks(type){
  "Monthly Goal 3": "unlimited.html",
  "Monthly Review": "unlimited.html"
     };
+    // Read PDF: இன்றைய தேதிக்குரிய பக்கத்தைத் திறக்கும்
+if(type==="daily" && name==="Read"){
+  taskLinks["Read"]="read.pdf#page="+new Date().getDate();
+  }
     const link=taskLinks[name] || null;
     const label=document.createElement("span");
     label.textContent=name;
