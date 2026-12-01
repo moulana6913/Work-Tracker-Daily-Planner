@@ -60,11 +60,25 @@ h2{
   font-size:17px;
   font-weight:bold;
 }
+  .close-btn{
+  position:fixed;
+  top:15px;
+  right:15px;
+  width:42px;
+  height:42px;
+  border:0;
+  border-radius:50%;
+  background:#111;
+  color:white;
+  font-size:25px;
+  font-weight:bold;
+  z-index:9999;
+  }
 </style>
 </head>
 
 <body>
-
+<button class="close-btn" onclick="goTracker()">✕</button>
 <div class="container">
 
 <h2>Touch Counter</h2>
@@ -102,6 +116,9 @@ function resetCount(){
   number = 0;
   document.getElementById("count").innerText = number;
 }
+  function goTracker(){
+  window.location.href="index.html";
+  }
 </script>
 
 </body>
