@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ஸலவாத் - 80</title>
+
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{
+ font-family:Arial,sans-serif;
+ background:linear-gradient(145deg,#062B20,#087A55,#0B6848);
+ color:white;display:flex;justify-content:center;
+ align-items:center;text-align:center;padding:8px;
+}
+.container{
+ width:100%;max-width:420px;height:100%;max-height:850px;
+ border:1px solid #d9b45b;border-radius:25px;
+ padding:clamp(8px,2vh,18px);
+ display:flex;flex-direction:column;
+ justify-content:space-evenly;align-items:center;
+}
+h2{font-size:clamp(20px,5vw,28px);color:#fff;margin:0}
+.zikr-box{
+ width:100%;background:#062B20;border:2px solid #d9b45b;
+ border-radius:25px;padding:clamp(10px,2vh,20px) 8px;
+ box-shadow:0 5px 15px #001e16;
+}
+.arabic{
+ direction:rtl;font-size:clamp(23px,6vw,34px);
+ line-height:1.9;color:#d9b45b;font-weight:bold;
+}
+.tamil{font-size:clamp(17px,4.5vw,21px);font-weight:bold;margin-top:8px}
+.target{font-size:17px;color:#d9b45b;margin-top:8px}
+#count{
+ font-size:clamp(65px,16vw,100px);
+ font-weight:bold;color:#d9b45b;line-height:1;
+ text-shadow:0 4px 10px #001e16;
+}
+.progress{font-size:clamp(16px,4.5vw,21px)}
+.touch{
+ width:clamp(145px,43vw,190px);
+ height:clamp(145px,43vw,190px);
+ max-height:23vh;max-width:23vh;
+ min-width:125px;min-height:125px;
+ border-radius:50%;border:4px solid #d9b45b;
+ background:#087A55;color:white;font-size:27px;
+ font-weight:bold;box-shadow:0 8px 20px #001e16;
+ cursor:pointer;touch-action:manipulation;
+}
+.touch.active{background:#d9b45b;color:#062B20}
+.touch:active{transform:scale(.94)}
+#status{
+ color:#d9b45b;font-size:clamp(15px,4vw,19px);
+ font-weight:bold;min-height:22px;
+}
+.reset{
+ padding:12px 35px;border:2px solid #d9b45b;
+ border-radius:12px;background:#d9b45b;
+ color:#062B20;font-size:17px;font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h2>ஸலவாத் | 80</h2>
+
+<div class="zikr-box">
+ <div class="arabic">
+ اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ النَّبِيِّ الْأُمِّيِّ وَعَلَى آلِهِ وَسَلِّمْ تَسْلِيمًا
+ </div>
+ <div class="tamil">
+ அல்லாஹும்ம ஸல்லி அலா முஹம்மதின் நபிய்யில் உம்மிய்யி வஅலா ஆலிஹி வஸல்லிம் தஸ்லீமா
+ </div>
+ <div class="target">80 முறை</div>
+</div>
+
+<div id="count">0</div>
+
+<div class="progress">
+ மொத்தம்: <span id="total">0</span> / 80
+</div>
+
+<button class="touch" id="touchButton" onclick="increase()">
+ TOUCH
+</button>
+
+<div id="status">ஸலவாத் தொடங்கவும்</div>
+
+<button class="reset" onclick="resetCount()">
+ RESET ↻
+</button>
+
+</div>
+
+<script>
+let number=0;
+let finished=false;
+
+function playBell(){
+ let bell=new Audio("https://actions.google.com/sounds/v1/alarms/beep_short.ogg");
+ bell.play().catch(()=>{});
+}
+
+function increase(){
+ if(finished)return;
+
+ number++;
+
+ document.getElementById("count").textContent=number;
+ document.getElementById("total").textContent=number;
+
+ document.getElementById("touchButton").classList.add("active");
+
+ if(number===80){
+  finished=true;
+  playBell();
+  document.getElementById("status").textContent="அல்ஹம்துலில்லாஹ்! 80 முடிந்தது ✓";
+ }else{
+  document.getElementById("status").textContent="ஸலவாத் ஓதிக்கொண்டிருக்கிறீர்கள்";
+ }
+}
+
+function resetCount(){
+ number=0;
+ finished=false;
+
+ document.getElementById("count").textContent=0;
+ document.getElementById("total").textContent=0;
+ document.getElementById("status").textContent="ஸலவாத் தொடங்கவும்";
+ document.getElementById("touchButton").classList.remove("active");
+}
+</script>
+</body>
+</html>
